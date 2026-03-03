@@ -1,0 +1,94 @@
+{
+  "projectType": "frontend",
+  "projectName": "T1 Component Library",
+  "projectDescription": "A comprehensive component library showcase with interaction tracking, built with Next.js and Express.",
+  "theme": "palm",
+  "primaryColor": "#6366f1",
+  "lightColor": "#a5b4fc",
+  "darkColor": "#4338ca",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "installation", "quickstart"]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/overview",
+              "components/button",
+              "components/input",
+              "components/card",
+              "components/modal"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/theming",
+              "features/tracking",
+              "features/authentication"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/styling",
+              "guides/customization",
+              "guides/testing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["api/introduction", "api/authentication"]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/health",
+              "api/auth",
+              "api/tracking",
+              "api/stats",
+              "api/export"
+            ]
+          },
+          {
+            "group": "Integration",
+            "pages": ["api/client-setup", "api/error-handling"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Interactive component showcase with live demos",
+    "Real-time interaction tracking and analytics",
+    "User authentication with JWT",
+    "Dark/light theme support",
+    "Comprehensive testing with Jest",
+    "Data export in CSV and JSON formats",
+    "RESTful API with Express and MongoDB",
+    "Type-safe components with TypeScript"
+  ],
+  "publicApiSurface": [
+    "Button - Multi-variant button component with loading states",
+    "Input - Form input with validation and icons",
+    "Card - Flexible card container with header, body, and footer",
+    "Modal - Dialog component in multiple sizes",
+    "Navbar - Navigation bar with theme toggle",
+    "POST /api/auth/register - User registration",
+    "POST /api/auth/login - User authentication",
+    "POST /api/components/track - Track component interactions",
+    "GET /api/components/stats - Get usage statistics",
+    "GET /api/components/export - Export tracking data",
+    "GET /api/health - Server health check"
+  ]
+}
