@@ -34,7 +34,8 @@
               "components/button",
               "components/input",
               "components/card",
-              "components/modal"
+              "components/modal",
+              "components/navbar"
             ]
           },
           {
