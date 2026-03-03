@@ -1,0 +1,284 @@
+---
+title: 'Authentication'
+description: 'User registration and login endpoints'
+---
+
+## POST /api/auth/register
+
+Registers a new user in the system and returns a JWT authentication token.
+
+### Endpoint
+
+```
+POST /api/auth/register
+```
+
+**Authentication:** None (Public endpoint)
+
+### Request Body
+
+<ParamField body="nombre" type="string" required>
+  User's full name
+  - Minimum length: 2 characters
+  - Will be trimmed of whitespace
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  User's email address
+  - Must be a valid email format
+  - Must be unique (not already registered)
+  - Will be normalized to lowercase
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  User's password
+  - Minimum length: 6 characters
+  - Will be hashed before storage using bcrypt
+</ParamField>
+
+### Response Fields
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the registration was successful
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Success message: "Usuario registrado exitosamente"
+</ResponseField>
+
+<ResponseField name="data" type="object" required>
+  Registration result data
+  
+  <Expandable title="data">
+    <ResponseField name="user" type="object" required>
+      Registered user information
+      
+      <Expandable title="user">
+        <ResponseField name="id" type="string" required>
+          MongoDB ObjectId of the created user
+        </ResponseField>
+        
+        <ResponseField name="nombre" type="string" required>
+          User's full name
+        </ResponseField>
+        
+        <ResponseField name="email" type="string" required>
+          User's email address
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="token" type="string" required>
+      JWT authentication token
+      - Valid for 7 days by default
+      - Use in Authorization header for protected endpoints
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response Examples
+
+<CodeGroup>
+```json 201 - Success
+{
+  "success": true,
+  "message": "Usuario registrado exitosamente",
+  "data": {
+    "user": {
+      "id": "507f1f77bcf86cd799439011",
+      "nombre": "Juan Pérez",
+      "email": "juan@example.com"
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+```
+
+```json 400 - Email Already Registered
+{
+  "success": false,
+  "message": "El email ya está registrado"
+}
+```
+
+```json 400 - Validation Error
+{
+  "success": false,
+  "message": "Errores de validación",
+  "errors": [
+    {
+      "field": "nombre",
+      "message": "El nombre debe tener al menos 2 caracteres"
+    },
+    {
+      "field": "email",
+      "message": "Email inválido"
+    },
+    {
+      "field": "password",
+      "message": "La contraseña debe tener al menos 6 caracteres"
+    }
+  ]
+}
+```
+</CodeGroup>
+
+### Example Request
+
+```bash
+curl -X POST http://localhost:3001/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Juan Pérez",
+    "email": "juan@example.com",
+    "password": "miPassword123"
+  }'
+```
+
+### Error Codes
+
+| Code | Message | Cause |
+|------|---------|-------|
+| `400` | El email ya está registrado | The email is already in use |
+| `400` | Errores de validación | Required fields missing or invalid format |
+| `500` | Error interno del servidor | Database error or other unexpected error |
+
+---
+
+## POST /api/auth/login
+
+Authenticates an existing user and returns a JWT token.
+
+### Endpoint
+
+```
+POST /api/auth/login
+```
+
+**Authentication:** None (Public endpoint)
+
+### Request Body
+
+<ParamField body="email" type="string" required>
+  User's email address
+  - Must be a valid email format
+  - Will be normalized to lowercase
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  User's password
+  - Must match the password set during registration
+</ParamField>
+
+### Response Fields
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the login was successful
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Success message: "Login exitoso"
+</ResponseField>
+
+<ResponseField name="data" type="object" required>
+  Login result data
+  
+  <Expandable title="data">
+    <ResponseField name="user" type="object" required>
+      Authenticated user information
+      
+      <Expandable title="user">
+        <ResponseField name="id" type="string" required>
+          MongoDB ObjectId of the user
+        </ResponseField>
+        
+        <ResponseField name="nombre" type="string" required>
+          User's full name
+        </ResponseField>
+        
+        <ResponseField name="email" type="string" required>
+          User's email address
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="token" type="string" required>
+      JWT authentication token
+      - Valid for 7 days by default
+      - Use in Authorization header for protected endpoints
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response Examples
+
+<CodeGroup>
+```json 200 - Success
+{
+  "success": true,
+  "message": "Login exitoso",
+  "data": {
+    "user": {
+      "id": "507f1f77bcf86cd799439011",
+      "nombre": "Juan Pérez",
+      "email": "juan@example.com"
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+```
+
+```json 401 - Invalid Credentials
+{
+  "success": false,
+  "message": "Credenciales inválidas"
+}
+```
+
+```json 400 - Validation Error
+{
+  "success": false,
+  "message": "Errores de validación",
+  "errors": [
+    {
+      "field": "email",
+      "message": "El email es requerido"
+    },
+    {
+      "field": "password",
+      "message": "La contraseña es requerida"
+    }
+  ]
+}
+```
+</CodeGroup>
+
+### Example Request
+
+```bash
+curl -X POST http://localhost:3001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "juan@example.com",
+    "password": "miPassword123"
+  }'
+```
+
+### Error Codes
+
+| Code | Message | Cause |
+|------|---------|-------|
+| `401` | Credenciales inválidas | Email not found or incorrect password |
+| `400` | Errores de validación | Required fields missing or invalid format |
+| `500` | Error interno del servidor | Database error or other unexpected error |
+
+### Using the Token
+
+After successful registration or login, use the returned token in the Authorization header for protected endpoints:
+
+```bash
+curl http://localhost:3001/api/components/export \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+The token is valid for 7 days by default (configurable via `JWT_EXPIRES_IN` environment variable).

@@ -1,80 +1,475 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get the T1 Component Library up and running in minutes
 ---
 
-## Get started in three steps
+# Quick Start Guide
 
-Get your documentation site running locally and make your first customization.
+This guide will help you get the full stack running locally and create your first component interaction.
 
-### Step 1: Set up your local environment
+## Goal
+
+By the end of this guide, you'll have:
+- Both client and server running locally
+- A working component showcase
+- Your first tracked interaction
+- Understanding of basic component usage
+
+## Prerequisites
+
+Make sure you have completed the [installation guide](/installation) before proceeding.
+
+## Running the Stack
+
+<Steps>
+  <Step title="Start the Server">
+    Open a terminal and start the Express server:
+
+    ```bash
+    cd server
+    npm run dev
+    ```
+
+    Wait for the confirmation message:
+
+    ```bash
+    🚀 Servidor corriendo en http://localhost:3001
+    📚 Health check: http://localhost:3001/api/health
+    ```
+
+    <Tip>
+      Keep this terminal window open. The server will auto-reload when you make changes.
+    </Tip>
+  </Step>
+
+  <Step title="Start the Client">
+    Open a **new terminal window** and start the Next.js client:
+
+    ```bash
+    cd client
+    npm run dev
+    ```
+
+    Wait for Next.js to compile:
+
+    ```bash
+    ▲ Next.js 16.0.4
+    - Local:        http://localhost:3000
+    - Ready in 2.1s
+    ```
+  </Step>
+
+  <Step title="Verify the Health Check">
+    Open your browser or use curl to check the server status:
+
+    ```bash
+    curl http://localhost:3001/api/health
+    ```
+
+    You should receive:
+
+    ```json
+    {
+      "success": true,
+      "status": "healthy",
+      "services": {
+        "database": {
+          "status": "connected",
+          "connected": true
+        }
+      }
+    }
+    ```
+
+    <Warning>
+      If the database status is "disconnected", verify your MongoDB Atlas configuration in the `.env` file.
+    </Warning>
+  </Step>
+
+  <Step title="Open the Application">
+    Navigate to [http://localhost:3000](http://localhost:3000) in your browser.
+
+    You should see the component showcase homepage with:
+    - Navigation bar with theme toggle
+    - Interactive component sections
+    - Button variants and examples
+    - Input fields and forms
+    - Cards and modals
+  </Step>
+</Steps>
+
+## Your First Component
+
+Let's explore how components work in the T1 Component Library by examining the Button component.
+
+### Understanding the Button Component
+
+The Button component from `client/app/components/Button.tsx` supports multiple variants, sizes, and states:
+
+```tsx Button.tsx
+'use client';
+
+import { ButtonHTMLAttributes, forwardRef } from 'react';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'destructive' | 'ghost' | 'outline';
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  isLoading?: boolean;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      variant = 'primary',
+      size = 'md',
+      isLoading = false,
+      leftIcon,
+      rightIcon,
+      disabled,
+      className = '',
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    const isDisabled = disabled || isLoading;
+
+    return (
+      <button
+        ref={ref}
+        disabled={isDisabled}
+        className={`
+          inline-flex items-center justify-center font-medium
+          rounded-[var(--radius-md)]
+          transition-all duration-[var(--transition-fast)]
+          ${variantStyles[variant]}
+          ${sizeStyles[size]}
+          ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+          ${className}
+        `}
+        {...props}
+      >
+        {isLoading && (
+          <svg className="animate-spin h-4 w-4" /* ... */>
+            {/* Loading spinner SVG */}
+          </svg>
+        )}
+        {!isLoading && leftIcon && <span>{leftIcon}</span>}
+        {children}
+        {!isLoading && rightIcon && <span>{rightIcon}</span>}
+      </button>
+    );
+  }
+);
+```
+
+### Using the Button Component
+
+Here are practical examples of using the Button component:
+
+<CodeGroup>
+```tsx Basic Usage
+import { Button } from '@/app/components/Button';
+
+export default function Example() {
+  return (
+    <Button onClick={() => console.log('Clicked!')}>
+      Click Me
+    </Button>
+  );
+}
+```
+
+```tsx With Variants
+import { Button } from '@/app/components/Button';
+
+export default function Example() {
+  return (
+    <div className="space-x-2">
+      <Button variant="primary">Primary</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="accent">Accent</Button>
+      <Button variant="destructive">Delete</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="outline">Outline</Button>
+    </div>
+  );
+}
+```
+
+```tsx With Sizes
+import { Button } from '@/app/components/Button';
+
+export default function Example() {
+  return (
+    <div className="space-x-2">
+      <Button size="sm">Small</Button>
+      <Button size="md">Medium</Button>
+      <Button size="lg">Large</Button>
+    </div>
+  );
+}
+```
+
+```tsx With Loading State
+import { Button } from '@/app/components/Button';
+import { useState } from 'react';
+
+export default function Example() {
+  const [loading, setLoading] = useState(false);
+
+  const handleClick = async () => {
+    setLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    setLoading(false);
+  };
+
+  return (
+    <Button 
+      isLoading={loading} 
+      onClick={handleClick}
+    >
+      {loading ? 'Processing...' : 'Submit'}
+    </Button>
+  );
+}
+```
+
+```tsx With Icons
+import { Button } from '@/app/components/Button';
+import { Download, ArrowRight } from 'lucide-react';
+
+export default function Example() {
+  return (
+    <>
+      <Button leftIcon={<Download size={16} />}>
+        Download
+      </Button>
+      
+      <Button rightIcon={<ArrowRight size={16} />}>
+        Continue
+      </Button>
+    </>
+  );
+}
+```
+</CodeGroup>
+
+## Interaction Tracking
+
+All component interactions are automatically tracked using the `InteractionContext`. Here's how it works:
+
+### How Tracking Works
+
+From the homepage (`client/app/page.tsx`):
+
+```tsx page.tsx
+'use client';
+
+import { useInteractions } from './context/InteractionContext';
+import { ButtonSection } from './components/home';
+
+export default function HomePage() {
+  const { trackInteraction } = useInteractions();
+
+  return (
+    <div className="min-h-[calc(100vh-4rem)]">
+      <ButtonSection onTrackInteraction={trackInteraction} />
+    </div>
+  );
+}
+```
+
+### Testing Interaction Tracking
+
+<Steps>
+  <Step title="Register a User (Optional)">
+    Navigate to [http://localhost:3000/register](http://localhost:3000/register)
+
+    Create an account with:
+    - Name: Your name
+    - Email: your@email.com
+    - Password: Secure password
+
+    <Note>
+      Registered users have their interactions tracked with their user ID. Anonymous users are tracked without identification.
+    </Note>
+  </Step>
+
+  <Step title="Interact with Components">
+    Go back to the homepage and click on various buttons, open modals, type in inputs, and hover over cards.
+
+    Each interaction sends a request to the API:
+
+    ```json
+    POST /api/components/track
+    {
+      "nombre": "Button",
+      "accion": "click",
+      "tipo_usuario": "registered",
+      "usuario": "507f1f77bcf86cd799439011"
+    }
+    ```
+  </Step>
+
+  <Step title="View Statistics">
+    Navigate to [http://localhost:3000/dashboard](http://localhost:3000/dashboard)
+
+    You'll see:
+    - Total interaction count
+    - Interactions per component
+    - Interactions per action type
+    - Anonymous vs registered user breakdown
+  </Step>
+
+  <Step title="Export Data (Authenticated Only)">
+    If you're logged in, visit [http://localhost:3000/exports](http://localhost:3000/exports)
+
+    You can:
+    - View paginated tracking data
+    - See timestamps and user information
+    - Export data for analysis
+  </Step>
+</Steps>
+
+## API Endpoints
+
+Here are the key API endpoints you'll use:
+
+### Authentication
+
+```bash
+# Register a new user
+curl -X POST http://localhost:3001/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"nombre":"John Doe","email":"john@example.com","password":"password123"}'
+
+# Login
+curl -X POST http://localhost:3001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"john@example.com","password":"password123"}'
+```
+
+### Tracking
+
+```bash
+# Track an interaction (public)
+curl -X POST http://localhost:3001/api/components/track \
+  -H "Content-Type: application/json" \
+  -d '{"nombre":"Button","accion":"click","tipo_usuario":"anonymous"}'
+
+# Get statistics (public)
+curl http://localhost:3001/api/components/stats
+```
+
+### Data Export (requires authentication)
+
+```bash
+# Get paginated data
+curl "http://localhost:3001/api/components/export/view?page=1&limit=10" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Export all data
+curl http://localhost:3001/api/components/export \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+## Development Workflow
+
+When developing, you'll typically run both servers simultaneously:
+
+**Terminal 1 - Server:**
+```bash
+cd server
+npm run dev
+```
+
+**Terminal 2 - Client:**
+```bash
+cd client
+npm run dev
+```
+
+<Tip>
+  Both servers have hot reload enabled. Changes to your code will automatically refresh the application.
+</Tip>
+
+## Testing
+
+Run the test suite to ensure everything works correctly:
+
+```bash
+cd client
+npm run test:coverage
+```
+
+The project maintains 80%+ test coverage across:
+- Components (Button, Card, Input, Modal, Navbar)
+- Contexts (Theme, Interaction)
+- Utilities (API client)
+- Integration tests
+
+## Common Tasks
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+  <Accordion title="Add a new component">
+    1. Create the component in `client/app/components/`
+    2. Add tests in `client/app/__tests__/components/`
+    3. Create a showcase section in `client/app/components/home/`
+    4. Add documentation to the docs page
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+
+  <Accordion title="Customize theme colors">
+    Edit `client/app/globals.css` to modify CSS variables:
+
+    ```css
+    :root {
+      --primary: 220 90% 56%;
+      --primary-foreground: 0 0% 100%;
+      /* ... more variables */
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Add a new API endpoint">
+    1. Create route in `server/src/routes/`
+    2. Add controller in `server/src/controllers/`
+    3. Implement service logic in `server/src/services/`
+    4. Add validation middleware if needed
+    5. Update API documentation
+  </Accordion>
+
+  <Accordion title="View logs">
+    Server logs appear in the terminal where you ran `npm run dev`.
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+    The server uses Morgan for HTTP logging and includes custom loggers for debugging.
   </Accordion>
 </AccordionGroup>
 
-### Step 2: Deploy your changes
+## Next Steps
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+Now that you have the basics down:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Explore Components" icon="grid" href="/components/overview">
+    Learn about all available components
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/introduction">
+    Dive into the complete API documentation
+  </Card>
+  <Card title="Theming Guide" icon="palette" href="/features/theming">
+    Customize the look and feel
+  </Card>
+  <Card title="Testing Guide" icon="wrench" href="/guides/testing">
+    Learn about testing
+  </Card>
 </CardGroup>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Need help? Check the [API Reference](/api/introduction) for detailed endpoint documentation or explore the [Components](/components/overview) guide.
 </Note>

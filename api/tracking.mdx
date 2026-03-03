@@ -1,0 +1,205 @@
+---
+title: 'Track Component Interactions'
+description: 'Record user interactions with UI components'
+---
+
+## POST /api/components/track
+
+Records a user interaction with a UI component. This endpoint is used to track how users engage with different components in the T1 Component Library, supporting both anonymous and registered users.
+
+### Endpoint
+
+```
+POST /api/components/track
+```
+
+**Authentication:** None (Public endpoint)
+
+### Request Body
+
+<ParamField body="nombre" type="string" required>
+  Name of the component being tracked
+  - Examples: "Button", "Modal", "Card", "Tooltip"
+  - Will be trimmed of whitespace
+  - Used to aggregate statistics by component
+</ParamField>
+
+<ParamField body="accion" type="string" required>
+  Action performed on the component
+  - Examples: "click", "hover", "open", "close", "focus"
+  - Will be trimmed of whitespace
+  - Used to track specific user interactions
+</ParamField>
+
+<ParamField body="tipo_usuario" type="string" default="anonymous">
+  Type of user performing the action
+  - `anonymous`: User is not logged in (default)
+  - `registered`: User is authenticated
+  - Optional field, defaults to "anonymous" if not provided
+</ParamField>
+
+<ParamField body="usuario" type="string">
+  MongoDB ObjectId of the registered user
+  - Required only when `tipo_usuario` is "registered"
+  - Must be a valid MongoDB ObjectId
+  - Links the interaction to a specific user account
+</ParamField>
+
+### Response Fields
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the interaction was recorded successfully
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Success message: "Interacción registrada"
+</ResponseField>
+
+<ResponseField name="data" type="object" required>
+  Created tracking record
+  
+  <Expandable title="data">
+    <ResponseField name="_id" type="string" required>
+      MongoDB ObjectId of the tracking record
+    </ResponseField>
+    
+    <ResponseField name="nombre" type="string" required>
+      Component name that was tracked
+    </ResponseField>
+    
+    <ResponseField name="accion" type="string" required>
+      Action that was performed
+    </ResponseField>
+    
+    <ResponseField name="timestamp" type="string" required>
+      ISO 8601 timestamp when the interaction occurred
+    </ResponseField>
+    
+    <ResponseField name="tipo_usuario" type="string" required>
+      Type of user: "anonymous" or "registered"
+    </ResponseField>
+    
+    <ResponseField name="usuario" type="string">
+      User ID (only present for registered users)
+    </ResponseField>
+    
+    <ResponseField name="__v" type="number" required>
+      Mongoose version key
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response Examples
+
+<CodeGroup>
+```json 201 - Anonymous User
+{
+  "success": true,
+  "message": "Interacción registrada",
+  "data": {
+    "_id": "507f1f77bcf86cd799439012",
+    "nombre": "Button",
+    "accion": "click",
+    "timestamp": "2025-11-27T12:00:00.000Z",
+    "tipo_usuario": "anonymous",
+    "__v": 0
+  }
+}
+```
+
+```json 201 - Registered User
+{
+  "success": true,
+  "message": "Interacción registrada",
+  "data": {
+    "_id": "507f1f77bcf86cd799439013",
+    "nombre": "Modal",
+    "accion": "open",
+    "timestamp": "2025-11-27T12:01:00.000Z",
+    "tipo_usuario": "registered",
+    "usuario": "507f1f77bcf86cd799439011",
+    "__v": 0
+  }
+}
+```
+
+```json 400 - Validation Error
+{
+  "success": false,
+  "message": "Errores de validación",
+  "errors": [
+    {
+      "field": "nombre",
+      "message": "El nombre del componente es requerido"
+    },
+    {
+      "field": "accion",
+      "message": "La acción es requerida"
+    },
+    {
+      "field": "tipo_usuario",
+      "message": "tipo_usuario debe ser \"anonymous\" o \"registered\""
+    },
+    {
+      "field": "usuario",
+      "message": "ID de usuario inválido"
+    }
+  ]
+}
+```
+</CodeGroup>
+
+### Example Requests
+
+<CodeGroup>
+```bash Anonymous User
+curl -X POST http://localhost:3001/api/components/track \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Button",
+    "accion": "click",
+    "tipo_usuario": "anonymous"
+  }'
+```
+
+```bash Registered User
+curl -X POST http://localhost:3001/api/components/track \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Modal",
+    "accion": "open",
+    "tipo_usuario": "registered",
+    "usuario": "507f1f77bcf86cd799439011"
+  }'
+```
+
+```bash Minimal (Defaults to Anonymous)
+curl -X POST http://localhost:3001/api/components/track \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Card",
+    "accion": "hover"
+  }'
+```
+</CodeGroup>
+
+### Error Codes
+
+| Code | Message | Cause |
+|------|---------|-------|
+| `400` | Errores de validación | Required fields missing or invalid format |
+| `500` | Error interno del servidor | Database error or other unexpected error |
+
+### Common Use Cases
+
+- **Component Analytics**: Track which components are most frequently used
+- **Interaction Patterns**: Understand how users interact with specific components
+- **A/B Testing**: Compare interaction rates between different component variants
+- **User Behavior**: Analyze differences between anonymous and registered user interactions
+
+### Implementation Notes
+
+- The timestamp is automatically set to the current time when the record is created
+- If `tipo_usuario` is omitted, it defaults to "anonymous" (see tracking.service.ts:41)
+- The `usuario` field is optional and should only be provided for registered users
+- All tracking data can be viewed and exported using the [export endpoints](/api/export) (requires authentication)

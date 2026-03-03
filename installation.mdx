@@ -1,0 +1,353 @@
+---
+title: Installation
+description: Step-by-step guide to install and configure the T1 Component Library
+---
+
+# Installation Guide
+
+This guide walks you through installing and configuring both the client and server applications.
+
+## Prerequisites
+
+Before you begin, ensure you have the following installed on your system:
+
+| Requirement | Minimum Version | Check Installation |
+| ----------- | --------------- | ------------------ |
+| Node.js     | 18.x            | `node --version`   |
+| npm         | 9.x             | `npm --version`    |
+| Git         | 2.x             | `git --version`    |
+
+<Note>
+  You'll also need a **MongoDB Atlas** account (free tier available) or a local MongoDB instance.
+</Note>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Clone the Repository">
+    Clone the project repository to your local machine:
+
+    <CodeGroup>
+    ```bash npm
+    git clone <repository-url>
+    cd t1-component-libray-irvincnt-test
+    ```
+
+    ```bash GitHub CLI
+    gh repo clone <repository>
+    cd t1-component-libray-irvincnt-test
+    ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Install Server Dependencies">
+    Navigate to the server directory and install dependencies:
+
+    <CodeGroup>
+    ```bash npm
+    cd server
+    npm install
+    ```
+
+    ```bash yarn
+    cd server
+    yarn install
+    ```
+
+    ```bash pnpm
+    cd server
+    pnpm install
+    ```
+    </CodeGroup>
+
+    <Tip>
+      The server uses TypeScript and includes packages like Express, Mongoose, JWT, and bcryptjs for authentication.
+    </Tip>
+  </Step>
+
+  <Step title="Configure Server Environment">
+    Create a `.env` file in the server directory:
+
+    ```bash
+    cp env.example .env
+    ```
+
+    Edit the `.env` file with your configuration:
+
+    ```bash .env
+    # Server Configuration
+    PORT=3001
+    NODE_ENV=development
+
+    # MongoDB Atlas Connection
+    MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/component-library?retryWrites=true&w=majority
+
+    # JWT Configuration
+    JWT_SECRET=tu_clave_secreta_muy_segura_aqui
+    JWT_EXPIRES_IN=7d
+    ```
+
+    <Warning>
+      **Important:** Replace `<username>` and `<password>` with your MongoDB Atlas credentials. Never commit your `.env` file to version control.
+    </Warning>
+
+    ### Environment Variables Explained
+
+    | Variable         | Description                           | Example                    |
+    | ---------------- | ------------------------------------- | -------------------------- |
+    | `PORT`           | Port for the Express server           | `3001`                     |
+    | `NODE_ENV`       | Environment mode                      | `development`, `production`|
+    | `MONGODB_URI`    | MongoDB connection string             | See example above          |
+    | `JWT_SECRET`     | Secret key for signing JWT tokens     | Use a strong random string |
+    | `JWT_EXPIRES_IN` | Token expiration time                 | `7d`, `24h`, `30m`        |
+  </Step>
+
+  <Step title="Set Up MongoDB Atlas">
+    If you don't have a MongoDB Atlas cluster yet:
+
+    1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+    2. Create a free account and cluster
+    3. Click "Connect" on your cluster
+    4. Choose "Connect your application"
+    5. Copy the connection string
+    6. Replace `<password>` with your database user password
+    7. Paste the complete URI into your `.env` file
+
+    <Note>
+      Make sure to whitelist your IP address in MongoDB Atlas Network Access settings, or allow access from anywhere (0.0.0.0/0) for development.
+    </Note>
+  </Step>
+
+  <Step title="Start the Server">
+    Run the development server with hot reload:
+
+    <CodeGroup>
+    ```bash npm
+    npm run dev
+    ```
+
+    ```bash yarn
+    yarn dev
+    ```
+
+    ```bash pnpm
+    pnpm dev
+    ```
+    </CodeGroup>
+
+    You should see output like:
+
+    ```bash
+    🚀 Servidor corriendo en http://localhost:3001
+    📚 Health check: http://localhost:3001/api/health
+    ```
+  </Step>
+
+  <Step title="Verify Server Installation">
+    Test that the server is running correctly:
+
+    ```bash
+    curl http://localhost:3001/api/health
+    ```
+
+    Expected response:
+
+    ```json
+    {
+      "success": true,
+      "status": "healthy",
+      "timestamp": "2026-03-03T12:00:00.000Z",
+      "uptime": "5s",
+      "services": {
+        "database": {
+          "status": "connected",
+          "connected": true
+        }
+      }
+    }
+    ```
+
+    <Tip>
+      If the database status shows "disconnected", verify your MongoDB URI and network settings.
+    </Tip>
+  </Step>
+
+  <Step title="Install Client Dependencies">
+    Open a new terminal window and navigate to the client directory:
+
+    <CodeGroup>
+    ```bash npm
+    cd client
+    npm install
+    ```
+
+    ```bash yarn
+    cd client
+    yarn install
+    ```
+
+    ```bash pnpm
+    cd client
+    pnpm install
+    ```
+    </CodeGroup>
+
+    <Note>
+      The client uses Next.js 16, React 19, TanStack Query, Zustand, and Tailwind CSS 4.
+    </Note>
+  </Step>
+
+  <Step title="Configure Client Environment (Optional)">
+    The client works out of the box with default settings. If you need to customize the API URL, create a `.env.local` file:
+
+    ```bash .env.local
+    # API Server URL
+    NEXT_PUBLIC_API_URL=http://localhost:3001/api
+    ```
+
+    <Note>
+      Variables prefixed with `NEXT_PUBLIC_` are exposed to the browser.
+    </Note>
+  </Step>
+
+  <Step title="Start the Client">
+    Run the Next.js development server:
+
+    <CodeGroup>
+    ```bash npm
+    npm run dev
+    ```
+
+    ```bash yarn
+    yarn dev
+    ```
+
+    ```bash pnpm
+    pnpm dev
+    ```
+    </CodeGroup>
+
+    You should see:
+
+    ```bash
+    ▲ Next.js 16.0.4
+    - Local:        http://localhost:3000
+    ```
+  </Step>
+
+  <Step title="Verify Installation">
+    Open your browser and visit:
+
+    - **Component Showcase**: [http://localhost:3000](http://localhost:3000)
+    - **Server Status**: [http://localhost:3000/status](http://localhost:3000/status)
+    - **API Health Check**: [http://localhost:3001/api/health](http://localhost:3001/api/health)
+
+    You should see the component showcase with interactive examples.
+  </Step>
+</Steps>
+
+## Verification Checklist
+
+Make sure everything is working correctly:
+
+- [ ] Server responds at `http://localhost:3001/api/health` with status "healthy"
+- [ ] Client loads at `http://localhost:3000`
+- [ ] Status page shows server as "connected"
+- [ ] You can register a new user at `http://localhost:3000/register`
+- [ ] You can login at `http://localhost:3000/login`
+- [ ] Component interactions are tracked (check dashboard)
+
+## Available Commands
+
+### Server Commands
+
+```bash
+# Development with hot reload
+npm run dev
+
+# Build for production
+npm run build
+
+# Run production server
+npm start
+
+# Run linter
+npm run lint
+```
+
+### Client Commands
+
+```bash
+# Development with hot reload
+npm run dev
+
+# Build for production
+npm run build
+
+# Run production build
+npm start
+
+# Run linter
+npm run lint
+
+# Run tests
+npm test
+
+# Run tests with coverage
+npm run test:coverage
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Server won't start - Port already in use">
+    Another process is using port 3001. Either:
+    - Stop the other process
+    - Change the `PORT` in your `.env` file to a different port
+  </Accordion>
+
+  <Accordion title="Database connection failed">
+    Common causes:
+    - Invalid MongoDB URI in `.env`
+    - Incorrect username/password
+    - IP address not whitelisted in MongoDB Atlas
+    - Network/firewall issues
+
+    Verify your connection string and Atlas configuration.
+  </Accordion>
+
+  <Accordion title="Client can't connect to server">
+    Ensure:
+    - Server is running on port 3001
+    - `NEXT_PUBLIC_API_URL` points to the correct server URL
+    - No CORS issues (server has CORS enabled by default)
+  </Accordion>
+
+  <Accordion title="Module not found errors">
+    Delete `node_modules` and reinstall:
+
+    ```bash
+    rm -rf node_modules package-lock.json
+    npm install
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+Now that you have everything installed:
+
+<CardGroup cols={2}>
+  <Card title="Quick Start Guide" icon="rocket" href="/quickstart">
+    Learn how to use the component showcase
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/introduction">
+    Explore the REST API endpoints
+  </Card>
+  <Card title="Components" icon="grid" href="/components/overview">
+    Browse available components
+  </Card>
+  <Card title="Testing Guide" icon="wrench" href="/guides/testing">
+    Learn about the testing workflow
+  </Card>
+</CardGroup>

@@ -1,0 +1,169 @@
+---
+title: 'API Introduction'
+description: 'Overview of the T1 Component Library REST API'
+---
+
+## Overview
+
+The T1 Component Library API is a RESTful API built with Express.js that provides endpoints for user authentication and component interaction tracking. The API enables you to register users, authenticate them with JWT tokens, and track how users interact with UI components in your library.
+
+## Base URL
+
+All API requests should be made to:
+
+```
+http://localhost:3001/api
+```
+
+<Note>
+  In production, replace `localhost:3001` with your deployed server URL.
+</Note>
+
+## Technology Stack
+
+The API is built using modern, reliable technologies:
+
+### Core Technologies
+
+- **Node.js** (18.x+) - JavaScript runtime
+- **Express.js** (4.18.2) - Minimalist web framework
+- **TypeScript** (5.3.3) - Type-safe JavaScript
+
+### Database
+
+- **MongoDB Atlas** - NoSQL cloud database
+- **Mongoose** (8.0.3) - MongoDB ODM for data modeling
+
+### Authentication & Security
+
+- **JWT (jsonwebtoken)** (9.0.2) - Token-based authentication
+- **bcryptjs** (2.4.3) - Password hashing
+
+### Additional Tools
+
+- **CORS** - Cross-origin resource sharing
+- **Morgan** - HTTP request logger
+- **express-validator** - Request validation
+
+## API Architecture
+
+The API follows a clean, layered architecture:
+
+```
+├── Routes Layer      → Endpoint definitions and routing
+├── Middleware Layer  → Authentication, validation, error handling
+├── Controller Layer  → Request handling and response formatting
+├── Service Layer     → Business logic and data operations
+└── Model Layer       → Database schemas and data validation
+```
+
+### Key Features
+
+- **RESTful Design** - Standard HTTP methods (GET, POST) and status codes
+- **JWT Authentication** - Secure, stateless authentication
+- **Request Validation** - Input validation using express-validator
+- **Error Handling** - Centralized error handling with meaningful messages
+- **Public & Protected Endpoints** - Mixed access levels for different use cases
+
+## API Endpoint Categories
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="lock" href="/api/authentication">
+    Register users and obtain JWT tokens for protected endpoints
+  </Card>
+  
+  <Card title="Component Tracking" icon="chart-line" href="/api/tracking">
+    Track component interactions and retrieve usage statistics
+  </Card>
+  
+  <Card title="Data Export" icon="download" href="/api/export">
+    Export tracking data for analysis (requires authentication)
+  </Card>
+  
+  <Card title="Health Check" icon="heart-pulse" href="/api/health">
+    Monitor API and database health status
+  </Card>
+</CardGroup>
+
+## Response Format
+
+All API responses follow a consistent JSON structure:
+
+### Success Response
+
+```json
+{
+  "success": true,
+  "message": "Operation completed successfully",
+  "data": {
+    // Response data here
+  }
+}
+```
+
+### Error Response
+
+```json
+{
+  "success": false,
+  "message": "Error description",
+  "error": "Technical details (development only)"
+}
+```
+
+## HTTP Status Codes
+
+The API uses standard HTTP status codes:
+
+| Code | Description |
+|------|-------------|
+| `200` | Success - Request completed successfully |
+| `201` | Created - Resource created successfully |
+| `400` | Bad Request - Invalid data or validation error |
+| `401` | Unauthorized - Missing or invalid authentication |
+| `404` | Not Found - Resource doesn't exist |
+| `500` | Internal Server Error - Server-side error |
+| `503` | Service Unavailable - Database connection issue |
+
+## Quick Start Example
+
+Here's a quick example of registering a user and making an authenticated request:
+
+```bash
+# 1. Register a new user
+curl -X POST http://localhost:3001/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "John Doe",
+    "email": "john@example.com",
+    "password": "securepass123"
+  }'
+
+# Response includes a JWT token
+# {
+#   "success": true,
+#   "data": {
+#     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+#   }
+# }
+
+# 2. Use the token for authenticated requests
+curl http://localhost:3001/api/components/export \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+## Next Steps
+
+<Steps>
+  <Step title="Learn Authentication">
+    Read the [Authentication](/api/authentication) guide to understand how to obtain and use JWT tokens.
+  </Step>
+  
+  <Step title="Explore Endpoints">
+    Browse the endpoint documentation to see available operations and request/response formats.
+  </Step>
+  
+  <Step title="Start Building">
+    Integrate the API into your application using the examples provided.
+  </Step>
+</Steps>

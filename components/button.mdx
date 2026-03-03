@@ -1,0 +1,306 @@
+---
+title: Button
+description: Interactive button component with multiple variants, sizes, loading states, and icon support
+icon: hand-pointer
+---
+
+## Overview
+
+The Button component is a versatile, accessible button with support for different visual styles, sizes, loading states, and icons. Built with TypeScript and fully typed for excellent developer experience.
+
+## TypeScript Types
+
+### ButtonVariant
+
+```typescript
+type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'destructive' | 'ghost' | 'outline';
+```
+
+### ButtonSize
+
+```typescript
+type ButtonSize = 'sm' | 'md' | 'lg';
+```
+
+### ButtonProps
+
+```typescript
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  isLoading?: boolean;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
+}
+```
+
+## Props
+
+<ParamField path="variant" type="ButtonVariant" default="primary">
+  The visual style of the button. Available options:
+  - `primary` - Primary action with accent color and shadow
+  - `secondary` - Secondary action with muted styling
+  - `accent` - Highlighted action with accent color
+  - `destructive` - Dangerous or delete actions with red styling
+  - `ghost` - Transparent background, visible on hover
+  - `outline` - Transparent with border, fills on hover
+</ParamField>
+
+<ParamField path="size" type="ButtonSize" default="md">
+  The size of the button:
+  - `sm` - Small (px-3 py-1.5 text-sm)
+  - `md` - Medium (px-4 py-2 text-base)
+  - `lg` - Large (px-6 py-3 text-lg)
+</ParamField>
+
+<ParamField path="isLoading" type="boolean" default="false">
+  When true, displays a loading spinner and disables the button. The button text remains visible while loading.
+</ParamField>
+
+<ParamField path="leftIcon" type="React.ReactNode">
+  Icon or element to display on the left side of the button text. Hidden when `isLoading` is true.
+</ParamField>
+
+<ParamField path="rightIcon" type="React.ReactNode">
+  Icon or element to display on the right side of the button text. Hidden when `isLoading` is true.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  When true, disables the button and reduces opacity. Also disabled automatically when `isLoading` is true.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS classes to apply to the button element.
+</ParamField>
+
+<Note>
+  The Button component extends all standard HTML button attributes via `ButtonHTMLAttributes<HTMLButtonElement>`, so you can use props like `onClick`, `type`, `form`, etc.
+</Note>
+
+## Variant Examples
+
+<Tabs>
+  <Tab title="Primary">
+    ```tsx
+    <Button variant="primary">Primary Button</Button>
+    ```
+    
+    The primary variant features:
+    - Accent background color (`bg-primary`)
+    - White text (`text-primary-foreground`)
+    - Hover state with darker background
+    - Focus ring with primary color
+    - Subtle shadow that increases on hover
+  </Tab>
+  
+  <Tab title="Secondary">
+    ```tsx
+    <Button variant="secondary">Secondary Button</Button>
+    ```
+    
+    The secondary variant features:
+    - Muted background color (`bg-secondary`)
+    - Foreground text color
+    - Subtle hover effect
+    - Focus ring with secondary color
+  </Tab>
+  
+  <Tab title="Accent">
+    ```tsx
+    <Button variant="accent">Accent Button</Button>
+    ```
+    
+    The accent variant features:
+    - Vibrant accent background
+    - Accent foreground text
+    - Prominent shadow effects
+    - Focus ring with accent color
+  </Tab>
+  
+  <Tab title="Destructive">
+    ```tsx
+    <Button variant="destructive">Delete</Button>
+    ```
+    
+    The destructive variant features:
+    - Red background (`bg-destructive`)
+    - White text for high contrast
+    - Warning appearance for dangerous actions
+    - Focus ring with destructive color
+  </Tab>
+  
+  <Tab title="Ghost">
+    ```tsx
+    <Button variant="ghost">Ghost Button</Button>
+    ```
+    
+    The ghost variant features:
+    - Transparent background
+    - Foreground text color
+    - Background appears on hover
+    - Minimal visual weight
+  </Tab>
+  
+  <Tab title="Outline">
+    ```tsx
+    <Button variant="outline">Outline Button</Button>
+    ```
+    
+    The outline variant features:
+    - Transparent background
+    - 2px border (`border-2`)
+    - Background and border color change on hover
+    - Clear visual boundary
+  </Tab>
+</Tabs>
+
+## Size Examples
+
+```tsx
+<Button size="sm">Small Button</Button>
+<Button size="md">Medium Button</Button>
+<Button size="lg">Large Button</Button>
+```
+
+Size affects padding, font size, and icon gap:
+
+- **Small**: `px-3 py-1.5 text-sm gap-1.5`
+- **Medium**: `px-4 py-2 text-base gap-2`
+- **Large**: `px-6 py-3 text-lg gap-2.5`
+
+## Loading State
+
+```tsx
+import { Button } from '@/components/Button';
+import { useState } from 'react';
+
+function SubmitButton() {
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const handleSubmit = async () => {
+    setIsLoading(true);
+    try {
+      await submitForm();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  return (
+    <Button isLoading={isLoading} onClick={handleSubmit}>
+      Submit Form
+    </Button>
+  );
+}
+```
+
+When `isLoading` is true:
+- An animated spinning icon appears
+- The button is automatically disabled
+- Left and right icons are hidden
+- Button text remains visible
+
+## Icon Usage
+
+### Left Icon
+
+```tsx
+import { ArrowLeft } from 'lucide-react';
+
+<Button leftIcon={<ArrowLeft size={16} />}>
+  Go Back
+</Button>
+```
+
+### Right Icon
+
+```tsx
+import { ArrowRight } from 'lucide-react';
+
+<Button rightIcon={<ArrowRight size={16} />}>
+  Continue
+</Button>
+```
+
+### Icon Only
+
+```tsx
+import { Search } from 'lucide-react';
+
+<Button variant="ghost" leftIcon={<Search size={18} />}>
+  {/* Empty children for icon-only button */}
+</Button>
+```
+
+<Note>
+  Icons are wrapped in a `flex-shrink-0` span to prevent them from shrinking when the button text is long.
+</Note>
+
+## Complete Example
+
+```tsx
+import { Button } from '@/components/Button';
+import { ArrowRight } from 'lucide-react';
+
+function ButtonExample() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {/* Variants */}
+      <Button variant="primary">Primary</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="accent">Accent</Button>
+      <Button variant="destructive">Delete</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="outline">Outline</Button>
+      
+      {/* Sizes */}
+      <Button size="sm">Small</Button>
+      <Button size="md">Medium</Button>
+      <Button size="lg">Large</Button>
+      
+      {/* States */}
+      <Button isLoading>Loading</Button>
+      <Button disabled>Disabled</Button>
+      
+      {/* With Icons */}
+      <Button leftIcon={<ArrowRight size={16} />}>
+        With Icon
+      </Button>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+- Uses semantic `<button>` element
+- Supports keyboard navigation (Enter and Space keys)
+- Proper focus management with visible focus ring
+- Disabled state prevents interaction and is announced by screen readers
+- Loading state announced via disabled attribute
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use appropriate variants for action hierarchy">
+    - Use `primary` for the main call-to-action
+    - Use `secondary` for supporting actions
+    - Use `destructive` only for dangerous or irreversible actions
+    - Use `ghost` or `outline` for tertiary actions
+  </Accordion>
+  
+  <Accordion title="Provide clear button text">
+    Button text should clearly describe the action that will occur when clicked. Avoid vague labels like "Click here" or "Submit".
+  </Accordion>
+  
+  <Accordion title="Handle loading states properly">
+    Always use `isLoading` during async operations to prevent duplicate submissions and provide visual feedback.
+  </Accordion>
+  
+  <Accordion title="Icon size consistency">
+    Keep icon sizes consistent across your application:
+    - Small buttons: 14-16px icons
+    - Medium buttons: 16-18px icons  
+    - Large buttons: 18-20px icons
+  </Accordion>
+</AccordionGroup>

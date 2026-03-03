@@ -1,0 +1,344 @@
+---
+title: 'Export Tracking Data'
+description: 'Export and view component tracking data (requires authentication)'
+---
+
+## GET /api/components/export/view
+
+Retrieves paginated tracking data for viewing. This endpoint is designed for administrative interfaces and dashboards where you need to display tracking records with pagination.
+
+### Endpoint
+
+```
+GET /api/components/export/view
+```
+
+**Authentication:** Required (JWT token)
+
+### Headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication
+  
+  Format: `Bearer <jwt_token>`
+  
+  Obtain the token from `/api/auth/login` or `/api/auth/register` endpoints (see [Authentication](/api/auth))
+</ParamField>
+
+### Query Parameters
+
+<ParamField query="page" type="number" default="1">
+  Page number to retrieve
+  - Minimum value: 1
+  - Invalid values are coerced to 1
+  - Used to navigate through paginated results
+</ParamField>
+
+<ParamField query="limit" type="number" default="10">
+  Number of records per page
+  - Minimum value: 1
+  - Maximum value: 25
+  - Default: 10
+  - Values outside this range are coerced to the nearest valid value
+</ParamField>
+
+### Response Fields
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the export was retrieved successfully
+</ResponseField>
+
+<ResponseField name="data" type="array" required>
+  Array of tracking records for the current page
+  
+  <Expandable title="data[]">
+    <ResponseField name="id" type="string" required>
+      MongoDB ObjectId of the tracking record
+    </ResponseField>
+    
+    <ResponseField name="nombre_componente" type="string" required>
+      Name of the tracked component
+    </ResponseField>
+    
+    <ResponseField name="accion" type="string" required>
+      Action that was performed
+    </ResponseField>
+    
+    <ResponseField name="timestamp" type="string" required>
+      ISO 8601 timestamp when the interaction occurred
+    </ResponseField>
+    
+    <ResponseField name="tipo_usuario" type="string" required>
+      Type of user: "anonymous" or "registered"
+    </ResponseField>
+    
+    <ResponseField name="nombre_usuario" type="string | null" required>
+      Name of the registered user (null for anonymous users)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="pagination" type="object" required>
+  Pagination metadata
+  
+  <Expandable title="pagination">
+    <ResponseField name="page" type="number" required>
+      Current page number
+    </ResponseField>
+    
+    <ResponseField name="limit" type="number" required>
+      Records per page
+    </ResponseField>
+    
+    <ResponseField name="total" type="number" required>
+      Total number of tracking records in the database
+    </ResponseField>
+    
+    <ResponseField name="totalPages" type="number" required>
+      Total number of pages available
+    </ResponseField>
+    
+    <ResponseField name="hasNextPage" type="boolean" required>
+      Whether there is a next page available
+    </ResponseField>
+    
+    <ResponseField name="hasPrevPage" type="boolean" required>
+      Whether there is a previous page available
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response Example
+
+```json 200 - Success
+{
+  "success": true,
+  "data": [
+    {
+      "id": "507f1f77bcf86cd799439012",
+      "nombre_componente": "Button",
+      "accion": "click",
+      "timestamp": "2025-11-27T12:00:00.000Z",
+      "tipo_usuario": "anonymous",
+      "nombre_usuario": null
+    },
+    {
+      "id": "507f1f77bcf86cd799439013",
+      "nombre_componente": "Modal",
+      "accion": "open",
+      "timestamp": "2025-11-27T12:01:00.000Z",
+      "tipo_usuario": "registered",
+      "nombre_usuario": "Juan Pérez"
+    },
+    {
+      "id": "507f1f77bcf86cd799439014",
+      "nombre_componente": "Card",
+      "accion": "hover",
+      "timestamp": "2025-11-27T12:02:00.000Z",
+      "tipo_usuario": "anonymous",
+      "nombre_usuario": null
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 150,
+    "totalPages": 15,
+    "hasNextPage": true,
+    "hasPrevPage": false
+  }
+}
+```
+
+### Example Requests
+
+<CodeGroup>
+```bash Default (Page 1, 10 records)
+curl "http://localhost:3001/api/components/export/view" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```bash Custom Pagination
+curl "http://localhost:3001/api/components/export/view?page=2&limit=25" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```bash First Page with 5 Records
+curl "http://localhost:3001/api/components/export/view?page=1&limit=5" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+</CodeGroup>
+
+### Error Codes
+
+| Code | Message | Cause |
+|------|---------|-------|
+| `401` | Token no proporcionado | Authorization header is missing |
+| `401` | Token inválido | JWT token is expired or malformed |
+| `500` | Error interno del servidor | Database error or query failure |
+
+---
+
+## GET /api/components/export
+
+Retrieves all tracking data without pagination. This endpoint is designed for full data exports, analytics processing, or backup purposes.
+
+### Endpoint
+
+```
+GET /api/components/export
+```
+
+**Authentication:** Required (JWT token)
+
+### Headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication
+  
+  Format: `Bearer <jwt_token>`
+  
+  Obtain the token from `/api/auth/login` or `/api/auth/register` endpoints (see [Authentication](/api/auth))
+</ParamField>
+
+### Response Fields
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the export was retrieved successfully
+</ResponseField>
+
+<ResponseField name="data" type="array" required>
+  Array of all tracking records (sorted by timestamp, newest first)
+  
+  <Expandable title="data[]">
+    <ResponseField name="_id" type="string" required>
+      MongoDB ObjectId of the tracking record
+    </ResponseField>
+    
+    <ResponseField name="nombre" type="string" required>
+      Name of the tracked component
+    </ResponseField>
+    
+    <ResponseField name="accion" type="string" required>
+      Action that was performed
+    </ResponseField>
+    
+    <ResponseField name="timestamp" type="string" required>
+      ISO 8601 timestamp when the interaction occurred
+    </ResponseField>
+    
+    <ResponseField name="tipo_usuario" type="string" required>
+      Type of user: "anonymous" or "registered"
+    </ResponseField>
+    
+    <ResponseField name="usuario" type="object | undefined">
+      Populated user object (only present for registered users)
+      
+      <Expandable title="usuario">
+        <ResponseField name="_id" type="string" required>
+          MongoDB ObjectId of the user
+        </ResponseField>
+        
+        <ResponseField name="nombre" type="string" required>
+          User's full name
+        </ResponseField>
+        
+        <ResponseField name="email" type="string" required>
+          User's email address
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="__v" type="number" required>
+      Mongoose version key
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response Example
+
+```json 200 - Success
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "507f1f77bcf86cd799439012",
+      "nombre": "Button",
+      "accion": "click",
+      "timestamp": "2025-11-27T12:00:00.000Z",
+      "tipo_usuario": "anonymous",
+      "__v": 0
+    },
+    {
+      "_id": "507f1f77bcf86cd799439013",
+      "nombre": "Modal",
+      "accion": "open",
+      "timestamp": "2025-11-27T12:01:00.000Z",
+      "tipo_usuario": "registered",
+      "usuario": {
+        "_id": "507f1f77bcf86cd799439011",
+        "nombre": "Juan Pérez",
+        "email": "juan@example.com"
+      },
+      "__v": 0
+    },
+    {
+      "_id": "507f1f77bcf86cd799439014",
+      "nombre": "Card",
+      "accion": "hover",
+      "timestamp": "2025-11-27T12:02:00.000Z",
+      "tipo_usuario": "anonymous",
+      "__v": 0
+    }
+  ]
+}
+```
+
+### Example Request
+
+```bash
+curl http://localhost:3001/api/components/export \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+### Error Codes
+
+| Code | Message | Cause |
+|------|---------|-------|
+| `401` | Token no proporcionado | Authorization header is missing |
+| `401` | Token inválido | JWT token is expired or malformed |
+| `500` | Error interno del servidor | Database error or query failure |
+
+### Performance Considerations
+
+<Warning>
+This endpoint returns **all** tracking records. For large datasets, this may:
+- Take significant time to process
+- Consume substantial memory
+- Transfer large amounts of data
+
+Consider using `/api/components/export/view` with pagination for regular data access.
+</Warning>
+
+### Use Cases
+
+#### Export View (Paginated)
+- **Admin Dashboards**: Display tracking data in tables with pagination controls
+- **Real-time Monitoring**: View recent interactions with manageable page sizes
+- **Data Exploration**: Navigate through records interactively
+- **UI Components**: Integrate with data tables and list components
+
+#### Export (Full)
+- **Data Backup**: Export complete dataset for archival purposes
+- **Analytics Processing**: Download all data for analysis in external tools
+- **Reporting**: Generate comprehensive reports across all tracking data
+- **Data Migration**: Transfer data between systems or environments
+- **Machine Learning**: Export datasets for training or analysis
+
+### Implementation Details
+
+- Records are sorted by timestamp in descending order (most recent first)
+- The paginated view populates only the user's name (tracking.service.ts:82)
+- The full export populates user name and email (tracking.service.ts:113)
+- Maximum page size is capped at 25 records to prevent abuse (components.controller.ts:49)
+- Invalid page/limit values are automatically corrected (components.controller.ts:48-49)

@@ -1,0 +1,154 @@
+---
+title: 'Health Check'
+description: 'Monitor server health and service status'
+---
+
+## GET /api/health
+
+Verifies the health status of the server and its connected services. This endpoint provides real-time information about the database connection, system resources, and overall server health.
+
+### Endpoint
+
+```
+GET /api/health
+```
+
+**Authentication:** None (Public endpoint)
+
+### Response Fields
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the health check completed successfully
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Overall health status of the server
+  - `healthy`: All services are operational
+  - `degraded`: One or more services are not functioning properly
+</ResponseField>
+
+<ResponseField name="timestamp" type="string" required>
+  ISO 8601 timestamp of when the health check was performed
+</ResponseField>
+
+<ResponseField name="uptime" type="string" required>
+  Server uptime in seconds (e.g., "3600s")
+</ResponseField>
+
+<ResponseField name="services" type="object" required>
+  Status of connected services
+  
+  <Expandable title="services">
+    <ResponseField name="database" type="object" required>
+      MongoDB connection status
+      
+      <Expandable title="database">
+        <ResponseField name="status" type="string" required>
+          Database connection state: `connected`, `disconnected`, `connecting`, or `disconnecting`
+        </ResponseField>
+        
+        <ResponseField name="connected" type="boolean" required>
+          Whether the database is currently connected
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="system" type="object" required>
+  System resource information
+  
+  <Expandable title="system">
+    <ResponseField name="nodeVersion" type="string" required>
+      Node.js version running the server (e.g., "v18.19.0")
+    </ResponseField>
+    
+    <ResponseField name="memory" type="object" required>
+      Memory usage statistics
+      
+      <Expandable title="memory">
+        <ResponseField name="heapUsed" type="string" required>
+          Heap memory currently in use (e.g., "45MB")
+        </ResponseField>
+        
+        <ResponseField name="heapTotal" type="string" required>
+          Total heap memory allocated (e.g., "65MB")
+        </ResponseField>
+        
+        <ResponseField name="rss" type="string" required>
+          Resident Set Size - total memory allocated for the process (e.g., "85MB")
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response Examples
+
+<CodeGroup>
+```json 200 - Healthy
+{
+  "success": true,
+  "status": "healthy",
+  "timestamp": "2025-11-27T12:00:00.000Z",
+  "uptime": "3600s",
+  "services": {
+    "database": {
+      "status": "connected",
+      "connected": true
+    }
+  },
+  "system": {
+    "nodeVersion": "v18.19.0",
+    "memory": {
+      "heapUsed": "45MB",
+      "heapTotal": "65MB",
+      "rss": "85MB"
+    }
+  }
+}
+```
+
+```json 503 - Degraded
+{
+  "success": true,
+  "status": "degraded",
+  "timestamp": "2025-11-27T12:00:00.000Z",
+  "uptime": "120s",
+  "services": {
+    "database": {
+      "status": "disconnected",
+      "connected": false
+    }
+  },
+  "system": {
+    "nodeVersion": "v18.19.0",
+    "memory": {
+      "heapUsed": "45MB",
+      "heapTotal": "65MB",
+      "rss": "85MB"
+    }
+  }
+}
+```
+</CodeGroup>
+
+### Status Codes
+
+| Code | Description |
+|------|-------------|
+| `200` | Server is healthy and all services are operational |
+| `503` | Server is degraded (typically due to database disconnection) |
+
+### Example Request
+
+```bash
+curl http://localhost:3001/api/health
+```
+
+### Use Cases
+
+- **Monitoring**: Use in health check monitoring systems to verify server availability
+- **Load Balancers**: Configure load balancers to route traffic only to healthy instances
+- **CI/CD**: Verify deployment success by checking health status
+- **Debugging**: Quickly identify service connectivity issues
